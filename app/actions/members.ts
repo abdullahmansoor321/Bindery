@@ -146,21 +146,23 @@ export async function inviteMember(input: z.infer<typeof inviteSchema>) {
     if (isNewUser) {
       // Brand-new person: they need the activation link, or they
       // have no way to ever log in and use their new access.
-      await resend.emails.send({
-        from: "Bindery <onboarding@resend.dev>",
+      const { error: deliveryError } = await resend.emails.send({
+        from: process.env.RESEND_FROM_EMAIL || "Bindery <onboarding@resend.dev>",
         to: email,
         subject: `You've been invited to ${workspace?.name} on Bindery`,
         text: `You've been invited to join "${workspace?.name}" as a ${role.toLowerCase()}. Click here to activate your account: ${activationLink}`,
       });
+      if (deliveryError) throw new Error(deliveryError.message);
     } else {
       // Existing user: they already have a working login — this is
       // just a courtesy heads-up, no link required.
-      await resend.emails.send({
-        from: "Bindery <onboarding@resend.dev>",
+      const { error: deliveryError } = await resend.emails.send({
+        from: process.env.RESEND_FROM_EMAIL || "Bindery <onboarding@resend.dev>",
         to: email,
         subject: `You've been added to ${workspace?.name}`,
         text: `You now have ${role.toLowerCase()} access to the "${workspace?.name}" workspace on Bindery.`,
       });
+      if (deliveryError) throw new Error(deliveryError.message);
     }
   } catch (emailError) {
     console.error("Failed to send invite email:", emailError);

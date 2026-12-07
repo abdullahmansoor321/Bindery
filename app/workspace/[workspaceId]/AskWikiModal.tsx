@@ -107,13 +107,12 @@ export function AskWikiModal({
       };
       setMessages((prev) => [...prev, botMessage]);
     } catch (err) {
+      console.error("Workspace assistant request failed", err);
       const errorMessage: ChatMessage = {
         id: `err-${messageSequence}`,
         sender: "assistant",
         text:
-          err instanceof Error
-            ? err.message
-            : "An unexpected error occurred while consulting your workspace knowledge.",
+          "The workspace assistant could not complete your request. Please try again later.",
         timestamp: new Date(),
         isError: true,
       };

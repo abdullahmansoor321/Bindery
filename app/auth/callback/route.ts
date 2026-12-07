@@ -13,7 +13,8 @@ export async function GET(request: Request) {
   // user should land afterward — e.g. invite links will set this to
   // /auth/set-password, since a brand-new invited user needs to set
   // one before they can do anything else.
-  const next = searchParams.get("next") ?? "/workspace";
+  const requestedNext = searchParams.get("next");
+  const next = requestedNext && /^\/(?![\/\\])/.test(requestedNext) && !requestedNext.includes("\\") ? requestedNext : "/workspace";
 
   if (code) {
     const supabase = await createClient();
