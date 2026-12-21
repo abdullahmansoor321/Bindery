@@ -436,11 +436,11 @@ export async function deletePage(input: z.infer<typeof deletePageSchema>) {
 
   try {
     await prisma.pages.delete({ where: { id: pageId } });
-  } catch (err: any) {
+  } catch (err: unknown) {
     // Same P2025 handling as deleteWorkspace — covers the case where
     // the page was already deleted (e.g. a double-click, or deleted
     // via its parent's cascade a moment earlier).
-    if (err.code === "P2025") {
+    if (err && typeof err === "object" && "code" in err && err.code === "P2025") {
       throw new Error("This page no longer exists");
     }
     throw err;

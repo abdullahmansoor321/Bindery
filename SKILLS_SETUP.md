@@ -1,25 +1,7 @@
-# Optional agent skills setup (separate from runtime dependencies)
+# Optional agent tooling (human setup)
 
-Do not install everything. Start with framework guidance, frontend design, accessibility/performance and browser testing. Skills are optional, not a substitute for project contracts.
+Not runtime dependencies or automatic context. Use already installed global/project skills first; verify discovery in the current agent session. Relevant categories: frontend design (frontend-design or impeccable), accessibility review (web-design-guidelines), React/Next performance (vercel-react-best-practices, next-performance, next-bundle-optimizer), component composition (vercel-composition-patterns), browser verification (playwright-cli or agent-browser). Select only what the task needs; avoid overlapping browser tools and redundant design reviews. Installed Next.js docs take precedence for framework APIs.
 
-Candidate sources and commands (not executed or live-verified during this preparation):
+Inspect available skills with `npx skills list -g` and `npx skills list`; verify actual agent discovery separately. If missing, inspect candidate sources with `npx skills add <repository> --list` before installing a specific skill. Candidate repositories: anthropics/skills, vercel-labs/agent-skills, vercel/next.js, microsoft/playwright-cli. Names and availability may change. Review third-party instructions before installation. Keep installer-generated lockfiles where appropriate; do not fabricate locks or automatically commit skill directories. No new installation is required by this document.
 
-```powershell
-npx skills add vercel-labs/agent-skills --list
-npx skills add anthropics/skills --list
-npx skills add microsoft/playwright-cli --list
-```
-
-Inspect the listed names before selecting. Candidate selections, subject to availability:
-
-```powershell
-npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices
-npx skills add vercel-labs/agent-skills --skill web-design-guidelines
-npx skills add anthropics/skills --skill frontend-design
-```
-
-For Next.js, use the installed framework's node_modules/next/dist/docs first (required by AGENTS.md). For Supabase changes, add relevant official guidance only when backend scope is authorized. For browser testing, use existing Playwright CLI if installed; otherwise inspect https://github.com/microsoft/playwright-cli for current installation and agent integration instructions. Avoid redundant browser skills and computer-use for routine scripted tests.
-
-Review third-party skill instructions before installing, choose the target agent and project-local scope where supported, and retain the installer-generated lockfile if available. Do not fabricate skills-lock.json or commit generated skill directories automatically. No skills were installed in this task.
-
-This file is a human setup guide; it is intentionally not part of AGENTS.md's automatic context routing. Keep or remove it after setup.
+Guidance: https://openai.com/index/harness-engineering/ ; https://learn.chatgpt.com/docs/customization/overview ; https://www.anthropic.com/research/claude-code-best-practices .

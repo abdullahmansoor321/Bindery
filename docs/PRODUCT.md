@@ -1,28 +1,49 @@
-# Product context
+# Frontend map
 
-Bindery is an institutional knowledge workspace, not merely a chatbot or an administrative dashboard. Its core jobs are discovering knowledge, authoring structured documents and understanding information through source-grounded AI answers.
+This is a source locator and functional inventory, not a design or architecture prescription. Preserve capabilities and supported URL behavior; independently replace layouts, component boundaries and interaction patterns where justified. Verify paths against the working branch. Known gaps are investigation targets, not permission to invent backend features. See UI_REFACTOR.md for design authority.
 
-## Roles
-| Capability | Owner | Editor | Viewer |
-|---|---|---|---|
-| Read workspace documents, ask AI, view members/settings | Yes | Yes | Yes |
-| Create, rename, edit, move, delete, publish documents | Yes | Yes | No |
-| Invite/remove members, change roles, rename/delete workspace | Yes | No | No |
+All paths below are repository-relative. W = app/workspace/[workspaceId]; P = W/page/[pageId]. These are abbreviations, not literal folders.
 
-Workspace creation requires authentication and creates an OWNER membership. Roles are per workspace, not global. Public readers can read explicitly published pages without membership. See BACKEND_CONTRACTS.md for enforcement and ownership caveats.
+## Routes
+| URL | Source | Purpose |
+|---|---|---|
+| / | app/page.tsx | Auth-dependent redirect |
+| /login | app/login/page.tsx | Sign in |
+| /register | app/register/page.tsx | Registration |
+| /auth/set-password | app/auth/set-password/page.tsx | Invite activation |
+| /workspace | app/workspace/page.tsx | Workspace selection |
+| /workspace/onboarding | app/workspace/onboarding/page.tsx | Create workspace onboarding |
+| /workspace/[workspaceId] | W/page.tsx | Workspace home |
+| /workspace/[workspaceId]/page/[pageId] | P/page.tsx | Document reader/editor |
+| /workspace/[workspaceId]/members | W/members/page.tsx | Membership management |
+| /workspace/[workspaceId]/settings | W/settings/page.tsx | Workspace settings |
+| /p/[pageId] | app/p/[pageId]/page.tsx | Public reader |
 
-## Existing workflows
-- Register with name/email/password or use Google OAuth; sign in; activate invited account with password; sign out.
-- Select or create a workspace; onboarding for workspace creation; switch workspaces from shell.
-- Workspace home shows summary counts and recent documents.
-- Create root or nested pages, browse hierarchy, expand/collapse branches, reorder or reparent with drag/drop.
-- Read a page, edit rich text, explicitly save/cancel, rename, delete or toggle public visibility; copy public link.
-- Ask the Wiki from the workspace shell; submit question, receive answer and page citations, navigate to cited pages, copy answer or clear local history.
-- Owners manage membership and workspace settings; editors/viewers retain read access to these screens.
+Handlers: app/auth/callback/route.ts, app/auth/confirm/route.ts, app/api/inngest/route.ts. AI is currently a modal, not a standalone route.
 
-## Scope boundaries
-Current code does not implement full conventional search, persistent AI conversations, streaming answers, revision history, realtime editing, trash, favorites, tags, attachments or comments. Do not present these as working features. Onboarding description is not persisted; last-active workspace field exists but is not wired to a resume flow. Password recovery and indexing-status UI are absent in the audited snapshot.
+## Component lookup
+| Feature | Files |
+|---|---|
+| Workspace creation | app/workspace/CreateWorkspaceForm.tsx |
+| Authenticated shell | W/layout.tsx, Sidebar.tsx |
+| Document hierarchy | W/PageTree.tsx, PageTreeNode.tsx, NewPageForm.tsx |
+| AI assistant | W/AskWikiModal.tsx |
+| Editor | P/EditPageForm.tsx, EditorToolbar.tsx |
+| Page operations | P/RenamePageForm.tsx, DeletePageButton.tsx, TogglePublicButton.tsx |
+| Membership | W/members/InviteForm.tsx, RoleSelect.tsx, RemoveMemberButton.tsx |
+| Settings | W/settings/RenameWorkspaceForm.tsx, DeleteWorkspaceForm.tsx |
+| Shared primitives | components/ui/{Button,Input,Badge,Logo,Modal}.tsx |
 
-Product decisions should support knowledge discovery and authoring first, while preserving administrative workflows. New capabilities require explicit scope approval; visual redesign alone is not permission to invent backend behavior.
+## Existing behavior to preserve
+- Workspace layout authenticates user, checks membership and passes role/canEdit to shell. Tree loads descendants on demand. Drag/drop sends parent and reference sibling, not client-calculated position.
+- Tiptap supports headings, emphasis, underline, strike, highlight, links, inline/code blocks, lists/tasks, quotes, horizontal rules, undo/redo and character/word counts. Read/edit states, explicit save/cancel, Ctrl/Cmd+S. Preserve legacy plain-text content compatibility and sanitized HTML rendering.
+- AskWikiModal holds transient local history, suggestions, pending/error states, answer copy, clear and clickable page citations. Requests are independent; no streaming or persisted conversation.
+- Public reader uses visibility gate and document content. Preserve direct URL behavior and public/private distinction.
 
-Sources: app/page.tsx, app/login/, app/register/, app/auth/, app/workspace/, app/p/, app/actions/, prisma/schema.prisma (baseline in AGENTS.md).
+## Current visual implementation (descriptive, not a design requirement)
+Global CSS and component-level Tailwind classes; Fraunces/Figtree/Inter/JetBrains Mono; warm off-white/forest palette, dark CSS variants, fixed-width sidebar. Shared primitives are limited; many styles are local/hardcoded. No requirement to retain this aesthetic or layout.
+
+## Known gaps / investigation targets
+Search placeholder is not functional; newly created page is not automatically opened; tree feedback and responsive navigation need attention. Editor has no autosave or unsaved-navigation guard; advertised slash commands are not implemented. AI lacks indexing status and persistent history. Inspect actual focus, keyboard, responsive and error behavior before claiming fixes. Performance suspects include repeated auth/data queries, refreshes, lazy tree requests and AI cold starts; measure before attributing latency.
+
+Sources: listed files and app/globals.css (baseline in AGENTS.md).

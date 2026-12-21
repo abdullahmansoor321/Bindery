@@ -51,6 +51,7 @@ export async function proxy(request: NextRequest) {
   //                        real session client-side once this page
   //                        is allowed to load.
   const isPublicRoute =
+    request.nextUrl.pathname === "/" ||
     request.nextUrl.pathname.startsWith("/login") ||
     request.nextUrl.pathname.startsWith("/register") ||
     request.nextUrl.pathname.startsWith("/p/") ||

@@ -1,6 +1,6 @@
 "use client";
-
-import { Editor } from "@tiptap/react";
+import { type Editor, useEditorState } from "@tiptap/react";
+import { useState } from "react";
 import {
   Bold,
   Italic,
@@ -16,229 +16,218 @@ import {
   ListChecks,
   Quote,
   Minus,
-  HighlighterIcon,
+  Highlighter,
   Undo2,
   Redo2,
   Code2,
   RemoveFormatting,
+  type LucideIcon,
 } from "lucide-react";
-import { useCallback } from "react";
+import { Modal } from "@/components/ui/Modal";
+import { Button, Alert } from "@/components/ui/Button";
 
-interface ToolbarButtonProps {
-  onClick: () => void;
-  active?: boolean;
-  disabled?: boolean;
-  title: string;
-  children: React.ReactNode;
-}
-
-function ToolbarButton({ onClick, active, disabled, title, children }: ToolbarButtonProps) {
-  return (
-    <button
-      type="button"
-      onMouseDown={(e) => {
-        e.preventDefault(); // Prevent losing editor focus
-        onClick();
-      }}
-      disabled={disabled}
-      title={title}
-      aria-label={title}
-      className={`
-        relative flex items-center justify-center w-7 h-7 rounded-md text-[13px] 
-        transition-all duration-100 select-none
-        ${active
-          ? "bg-[#143325] text-white shadow-sm"
-          : "text-[#6B6E6B] hover:bg-[#EAE5DC] hover:text-[#1F2421]"
+export function EditorToolbar({ editor }: { editor: Editor | null }) {
+  const [url, change] = useState<string | null>(null),
+    [error, fail] = useState("");
+  const state = useEditorState({
+    editor,
+    selector: ({ editor: e }) =>
+      e && {
+        undo: e.can().undo(),
+        redo: e.can().redo(),
+        marks: [
+          "bold",
+          "italic",
+          "underline",
+          "strike",
+          "highlight",
+          "code",
+          "link",
+          "bulletList",
+          "orderedList",
+          "taskList",
+          "blockquote",
+          "codeBlock",
+        ].filter((key) => e.isActive(key)),
+        heading: [1, 2, 3].find((level) => e.isActive("heading", { level })),
+      },
+  });
+  if (!editor || !state) return null;
+  const chain = () => editor.chain().focus();
+  function tool(
+    title: string,
+    Icon: LucideIcon,
+    run: () => void,
+    key?: string | number,
+    disabled = false,
+  ) {
+    return (
+      <button
+        type="button"
+        className="icon"
+        title={title}
+        aria-label={title}
+        disabled={disabled}
+        aria-pressed={
+          typeof key === "number"
+            ? state?.heading === key
+            : key
+              ? state?.marks.includes(key)
+              : undefined
         }
-        ${disabled ? "opacity-30 cursor-not-allowed pointer-events-none" : "cursor-pointer"}
-      `}
-    >
-      {children}
-    </button>
-  );
-}
-
-function Divider() {
-  return <div className="w-px h-5 bg-[#EAE5DC] mx-0.5 flex-shrink-0" />;
-}
-
-interface EditorToolbarProps {
-  editor: Editor | null;
-}
-
-export function EditorToolbar({ editor }: EditorToolbarProps) {
-  const setLink = useCallback(() => {
-    if (!editor) return;
-    const previousUrl = editor.getAttributes("link").href;
-    const url = window.prompt("Enter URL:", previousUrl);
-    if (url === null) return;
-    if (url === "") {
-      editor.chain().focus().extendMarkRange("link").unsetLink().run();
-      return;
-    }
-    editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
-  }, [editor]);
-
-  if (!editor) return null;
-
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={run}
+      >
+        <Icon />
+      </button>
+    );
+  }
   return (
-    <div className="flex items-center gap-0.5 flex-wrap p-1.5 bg-[#F5F2EC] border border-[#EAE5DC] rounded-xl shadow-sm">
-      {/* History */}
-      <ToolbarButton
-        onClick={() => editor.chain().focus().undo().run()}
-        disabled={!editor.can().undo()}
-        title="Undo (⌘Z)"
-      >
-        <Undo2 className="w-3.5 h-3.5" />
-      </ToolbarButton>
-      <ToolbarButton
-        onClick={() => editor.chain().focus().redo().run()}
-        disabled={!editor.can().redo()}
-        title="Redo (⌘⇧Z)"
-      >
-        <Redo2 className="w-3.5 h-3.5" />
-      </ToolbarButton>
-
-      <Divider />
-
-      {/* Headings */}
-      <ToolbarButton
-        onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-        active={editor.isActive("heading", { level: 1 })}
-        title="Heading 1"
-      >
-        <Heading1 className="w-3.5 h-3.5" />
-      </ToolbarButton>
-      <ToolbarButton
-        onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-        active={editor.isActive("heading", { level: 2 })}
-        title="Heading 2"
-      >
-        <Heading2 className="w-3.5 h-3.5" />
-      </ToolbarButton>
-      <ToolbarButton
-        onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-        active={editor.isActive("heading", { level: 3 })}
-        title="Heading 3"
-      >
-        <Heading3 className="w-3.5 h-3.5" />
-      </ToolbarButton>
-
-      <Divider />
-
-      {/* Inline marks */}
-      <ToolbarButton
-        onClick={() => editor.chain().focus().toggleBold().run()}
-        active={editor.isActive("bold")}
-        title="Bold (⌘B)"
-      >
-        <Bold className="w-3.5 h-3.5" />
-      </ToolbarButton>
-      <ToolbarButton
-        onClick={() => editor.chain().focus().toggleItalic().run()}
-        active={editor.isActive("italic")}
-        title="Italic (⌘I)"
-      >
-        <Italic className="w-3.5 h-3.5" />
-      </ToolbarButton>
-      <ToolbarButton
-        onClick={() => editor.chain().focus().toggleUnderline().run()}
-        active={editor.isActive("underline")}
-        title="Underline (⌘U)"
-      >
-        <Underline className="w-3.5 h-3.5" />
-      </ToolbarButton>
-      <ToolbarButton
-        onClick={() => editor.chain().focus().toggleStrike().run()}
-        active={editor.isActive("strike")}
-        title="Strikethrough"
-      >
-        <Strikethrough className="w-3.5 h-3.5" />
-      </ToolbarButton>
-      <ToolbarButton
-        onClick={() => editor.chain().focus().toggleHighlight().run()}
-        active={editor.isActive("highlight")}
-        title="Highlight"
-      >
-        <HighlighterIcon className="w-3.5 h-3.5" />
-      </ToolbarButton>
-      <ToolbarButton
-        onClick={() => editor.chain().focus().toggleCode().run()}
-        active={editor.isActive("code")}
-        title="Inline Code"
-      >
-        <Code className="w-3.5 h-3.5" />
-      </ToolbarButton>
-
-      <Divider />
-
-      {/* Link */}
-      <ToolbarButton
-        onClick={setLink}
-        active={editor.isActive("link")}
-        title="Insert / Edit Link"
-      >
-        <Link2 className="w-3.5 h-3.5" />
-      </ToolbarButton>
-
-      <Divider />
-
-      {/* Lists */}
-      <ToolbarButton
-        onClick={() => editor.chain().focus().toggleBulletList().run()}
-        active={editor.isActive("bulletList")}
-        title="Bullet List"
-      >
-        <List className="w-3.5 h-3.5" />
-      </ToolbarButton>
-      <ToolbarButton
-        onClick={() => editor.chain().focus().toggleOrderedList().run()}
-        active={editor.isActive("orderedList")}
-        title="Numbered List"
-      >
-        <ListOrdered className="w-3.5 h-3.5" />
-      </ToolbarButton>
-      <ToolbarButton
-        onClick={() => editor.chain().focus().toggleTaskList().run()}
-        active={editor.isActive("taskList")}
-        title="Task List"
-      >
-        <ListChecks className="w-3.5 h-3.5" />
-      </ToolbarButton>
-
-      <Divider />
-
-      {/* Block elements */}
-      <ToolbarButton
-        onClick={() => editor.chain().focus().toggleBlockquote().run()}
-        active={editor.isActive("blockquote")}
-        title="Blockquote"
-      >
-        <Quote className="w-3.5 h-3.5" />
-      </ToolbarButton>
-      <ToolbarButton
-        onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-        active={editor.isActive("codeBlock")}
-        title="Code Block"
-      >
-        <Code2 className="w-3.5 h-3.5" />
-      </ToolbarButton>
-      <ToolbarButton
-        onClick={() => editor.chain().focus().setHorizontalRule().run()}
-        title="Horizontal Rule"
-      >
-        <Minus className="w-3.5 h-3.5" />
-      </ToolbarButton>
-
-      <Divider />
-
-      {/* Clear formatting */}
-      <ToolbarButton
-        onClick={() => editor.chain().focus().clearNodes().unsetAllMarks().run()}
-        title="Clear Formatting"
-      >
-        <RemoveFormatting className="w-3.5 h-3.5" />
-      </ToolbarButton>
+    <div className="format" role="group" aria-label="Formatting">
+      {tool("Undo", Undo2, () => chain().undo().run(), undefined, !state.undo)}
+      {tool("Redo", Redo2, () => chain().redo().run(), undefined, !state.redo)}
+      <i />
+      {tool(
+        "Heading 1",
+        Heading1,
+        () => chain().toggleHeading({ level: 1 }).run(),
+        1,
+      )}
+      {tool(
+        "Heading 2",
+        Heading2,
+        () => chain().toggleHeading({ level: 2 }).run(),
+        2,
+      )}
+      {tool(
+        "Heading 3",
+        Heading3,
+        () => chain().toggleHeading({ level: 3 }).run(),
+        3,
+      )}
+      <i />
+      {tool("Bold", Bold, () => chain().toggleBold().run(), "bold")}
+      {tool("Italic", Italic, () => chain().toggleItalic().run(), "italic")}
+      {tool(
+        "Underline",
+        Underline,
+        () => chain().toggleUnderline().run(),
+        "underline",
+      )}
+      {tool(
+        "Strike",
+        Strikethrough,
+        () => chain().toggleStrike().run(),
+        "strike",
+      )}
+      {tool(
+        "Highlight",
+        Highlighter,
+        () => chain().toggleHighlight().run(),
+        "highlight",
+      )}
+      {tool("Inline code", Code, () => chain().toggleCode().run(), "code")}
+      {tool(
+        "Link",
+        Link2,
+        () => {
+          fail("");
+          change(editor.getAttributes("link").href ?? "");
+        },
+        "link",
+      )}
+      <i />
+      {tool(
+        "Bullet list",
+        List,
+        () => chain().toggleBulletList().run(),
+        "bulletList",
+      )}
+      {tool(
+        "Numbered list",
+        ListOrdered,
+        () => chain().toggleOrderedList().run(),
+        "orderedList",
+      )}
+      {tool(
+        "Task list",
+        ListChecks,
+        () => chain().toggleTaskList().run(),
+        "taskList",
+      )}
+      {tool(
+        "Quote",
+        Quote,
+        () => chain().toggleBlockquote().run(),
+        "blockquote",
+      )}
+      {tool(
+        "Code block",
+        Code2,
+        () => chain().toggleCodeBlock().run(),
+        "codeBlock",
+      )}
+      {tool("Divider", Minus, () => chain().setHorizontalRule().run())}
+      {tool("Clear formatting", RemoveFormatting, () =>
+        chain().clearNodes().unsetAllMarks().run(),
+      )}
+      {url !== null && (
+        <Modal title="Link" close={() => change(null)}>
+          <form
+            className="fields"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const href = url.trim();
+              if (!/^(https?:\/\/|mailto:|tel:|\/|#)/i.test(href)) {
+                fail(
+                  "Use a web address beginning with https://, an email link, or a relative path.",
+                );
+                return;
+              }
+              const command = chain().extendMarkRange("link");
+              const ok =
+                editor.state.selection.empty && !editor.isActive("link")
+                  ? command
+                      .insertContent({
+                        type: "text",
+                        text: href,
+                        marks: [{ type: "link", attrs: { href } }],
+                      })
+                      .run()
+                  : command.setLink({ href }).run();
+              if (ok) change(null);
+              else fail("Check the link and try again.");
+            }}
+          >
+            <label>
+              Address
+              <input
+                value={url}
+                data-focus
+                required
+                onChange={(e) => change(e.target.value)}
+                placeholder="https://"
+              />
+            </label>
+            <Alert>{error}</Alert>
+            <div className="actions">
+              {editor.isActive("link") && (
+                <Button
+                  onClick={() => {
+                    chain().extendMarkRange("link").unsetLink().run();
+                    change(null);
+                  }}
+                >
+                  Remove link
+                </Button>
+              )}
+              <Button className="primary" type="submit">
+                Apply link
+              </Button>
+            </div>
+          </form>
+        </Modal>
+      )}
     </div>
   );
 }

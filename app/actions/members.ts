@@ -118,13 +118,13 @@ export async function inviteMember(input: z.infer<typeof inviteSchema>) {
         role,
       },
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     // The database itself refuses duplicate (user_id, workspace_id)
     // pairs — this is the unique constraint from our schema doing its
     // job. Prisma's error code P2002 means "unique constraint failed."
     // We catch it here and turn it into a clear, human message instead
     // of letting a raw database error reach the user.
-    if (err.code === "P2002") {
+    if (err && typeof err === "object" && "code" in err && err.code === "P2002") {
       throw new Error("This person is already a member of this workspace");
     }
     throw err;

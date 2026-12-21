@@ -10,29 +10,25 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Bindery agent instructions
 
-Bindery is a multi-tenant knowledge workspace with document authoring, publishing and source-grounded AI answers. Single Next.js App Router application; npm lockfile.
+Multi-tenant knowledge workspace: author, organize, discover, publish and ask grounded AI questions. Existing frontend is a functional reference, not a design mandate.
 
-## Context routing
-Read only the documents relevant to the current task, then inspect the referenced source files. Do not load all docs or recursively dump the repository by default.
-
-| Task | Read |
+## Read on demand
+| Task | Document |
 |---|---|
-| Product scope, roles, workflows | `docs/PRODUCT.md` |
-| Framework, data flow, integrations | `docs/ARCHITECTURE.md` |
-| Routes, components, UI changes | `docs/FRONTEND.md` |
-| Mutations, permissions, data contracts | `docs/BACKEND_CONTRACTS.md` |
-| UI redesign | `docs/UI_REFACTOR.md` plus relevant frontend sections |
-| Tests, regression, release readiness | `docs/VERIFICATION.md` |
+| Product scope and roles | docs/PRODUCT.md |
+| Technical architecture | docs/ARCHITECTURE.md |
+| Routes and source lookup | docs/FRONTEND.md |
+| Mutations, security and data | docs/BACKEND_CONTRACTS.md |
+| Modernization | docs/UI_REFACTOR.md |
+| Verification | docs/VERIFICATION.md |
 
 ## Working rules
-- Source code and current user instructions take precedence over descriptive docs. Verify changed contracts locally; do not assume the baseline is current.
-- Inspect git status and relevant diffs first; preserve unrelated user changes. Never commit, push or deploy unless requested.
-- Use targeted file reads and searches; avoid lockfiles, generated clients, build output and repeated full-file reads unless necessary.
-- Keep server components by default; client boundaries only where needed. Never expose server credentials or Prisma/admin clients to the browser.
-- Preserve workspace isolation, server-side authorization, content sanitization, editor compatibility, public visibility and AI citation behavior.
-- Do not silently change schemas, auth flows, provider configuration or backend contracts to simplify UI work.
-- Reuse existing dependencies when appropriate; justify additions. Do not preserve legacy visual patterns merely because they exist.
-- Run relevant checks from VERIFICATION.md. Report actual results, failures and untested behavior; never claim a test passed without running it.
-- Update only affected documentation when contracts or routes change. Keep this entry point short.
+- Follow current user instructions; verify descriptive docs against source. Inspect branch, status and diffs; preserve unrelated changes.
+- Read targeted files and relevant skill instructions only. Avoid generated output, lockfile dumps and repeated full scans. Use existing tools before installing more.
+- Own frontend design and architecture decisions; do not inherit legacy aesthetics or require external design references. Follow UI_REFACTOR for scope and approval gates.
+- Preserve functional parity, supported URLs, workspace isolation, server authorization, sanitization, public visibility and citation behavior. Keep secrets and privileged clients server-side. Do not change backend contracts or schemas without approval.
+- Prefer server components where appropriate; justify client boundaries, dependencies and architectural changes with actual needs. Consult installed framework docs before changing APIs.
+- Verify with targeted checks and browser interactions; fix defects and rerun affected checks. Report evidence, baseline failures and untested behavior. Never claim success without verification.
+- No commit, push, deployment or destructive database operation without authorization. Update only affected documentation.
 
-Baseline: main commit `462e66d6131fb636e287e9da56518ad5797cafef`, inspected 2026-12-21. Documentation is a source snapshot, not a runtime certification.
+Source snapshot: main 462e66d6131fb636e287e9da56518ad5797cafef (2026-12-21); revalidate against working branch.

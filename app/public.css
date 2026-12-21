@@ -1,0 +1,336 @@
+.wrap {
+  width: min(88%, 1280px);
+  margin: auto;
+}
+.mast {
+  height: 96px;
+  font-weight: 600;
+}
+.mast nav {
+  gap: 32px;
+}
+.mast nav a:first-child {
+  margin-right: 12px;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 45% 55%;
+  align-items: center;
+  padding: clamp(46px, 6vw, 92px) 0 clamp(70px, 8vw, 126px);
+}
+.hero h1 {
+  font-size: clamp(56px, 7.15vw, 104px);
+  letter-spacing: -0.05em;
+  line-height: 1.025;
+  color: var(--ink);
+}
+.hero p {
+  font-size: clamp(18px, 1.45vw, 22px);
+  max-width: 23em;
+  line-height: 1.5;
+  margin: 22px 8% 34px 0;
+}
+.art,
+.shelf {
+  width: 100%;
+  height: auto;
+  display: block;
+  mix-blend-mode: multiply;
+}
+.hero .line {
+  gap: clamp(18px, 2vw, 36px);
+  flex-wrap: wrap;
+}
+.hero .btn {
+  min-height: 52px;
+  font-size: 16px;
+  padding-inline: 22px;
+  gap: 16px;
+}
+.tour {
+  background: var(--paper);
+  padding: 76px 0 86px;
+}
+.tour h2,
+.questions h2 {
+  font: 500 clamp(36px, 4vw, 58px)/1.05 var(--serif);
+  letter-spacing: -0.05em;
+}
+.tour .between {
+  align-items: baseline;
+  margin-bottom: 36px;
+  color: var(--muted);
+}
+.tour h2 {
+  color: var(--ink);
+}
+.demo {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 7%;
+  align-items: center;
+}
+.demo > div:first-child button {
+  display: flex;
+  gap: 16px;
+  text-align: left;
+  padding: 22px 14px;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  font-weight: 650;
+  font-size: 20px;
+  letter-spacing: -0.035em;
+  color: var(--muted);
+}
+.demo button svg {
+  margin-top: 5px;
+  width: 21px;
+  height: 21px;
+}
+.demo > div:first-child button[aria-pressed="true"],
+.demo > div:first-child button:hover {
+  color: var(--blue);
+}
+.demo > div:first-child button[aria-pressed="true"] {
+  border-color: var(--blue);
+}
+.demo small {
+  display: block;
+  margin-top: 6px;
+  font-size: 16px;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.sample {
+  border-left: 7px solid var(--blue);
+  background: white;
+  padding: 10%;
+  min-height: 360px;
+  box-shadow: 0 8px 28px #102f7510;
+  font-size: 17px;
+}
+.sample .line {
+  font-size: 14px;
+  color: var(--blue);
+}
+.sample h3 {
+  font: 500 clamp(30px, 3vw, 46px)/1.1 var(--serif);
+  letter-spacing: -0.04em;
+  margin: 36px 0 16px;
+}
+.sample ol {
+  padding-left: 1.2em;
+  line-height: 2;
+}
+.sample button {
+  margin-top: 18px;
+}
+.questions {
+  max-width: 850px;
+  padding: 114px 0;
+}
+.questions h2 {
+  margin-bottom: 36px;
+}
+.questions details {
+  border-top: 1px solid var(--line);
+  padding-block: 24px;
+  font-size: 18px;
+}
+.questions summary {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+  gap: 18px;
+}
+.questions summary::after {
+  content: "+";
+  color: var(--blue);
+}
+.questions details[open] summary::after {
+  content: "−";
+}
+.questions details p {
+  margin-top: 14px;
+  max-width: 40em;
+}
+footer.mast {
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 940px) {
+  .hero .line {
+    gap: 14px;
+  }
+  .hero .btn {
+    font-size: 14px;
+    gap: 8px;
+    padding-inline: 14px;
+  }
+  .hero .tourLink {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .demo {
+    gap: 4%;
+  }
+}
+@media (max-width: 760px) {
+  .wrap {
+    width: 90%;
+  }
+  .mast {
+    height: 74px;
+    font-size: 14px;
+  }
+  .mast nav {
+    gap: 16px;
+  }
+  .hero {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    padding: 48px 0;
+    gap: 42px;
+  }
+  .hero h1 {
+    font-size: clamp(56px, 13.6vw, 85px);
+  }
+  .hero p {
+    margin: 18px auto 26px;
+    max-width: 22em;
+    font-size: 17px;
+  }
+  .hero .line {
+    justify-content: center;
+    gap: 16px;
+  }
+  .hero .art {
+    max-width: 460px;
+  }
+  .tour,
+  .questions {
+    padding: 56px 0;
+  }
+  .demo {
+    display: block;
+  }
+  .demo > div:first-child button {
+    padding: 14px 0;
+    font-size: 18px;
+  }
+  .demo button[aria-pressed="false"] small {
+    display: none;
+  }
+  .sample {
+    margin-top: 18px;
+    min-height: 340px;
+    padding: 26px 20px;
+    font-size: 16px;
+  }
+  .tour .between {
+    display: block;
+    margin-bottom: 22px;
+  }
+  .tour h2 {
+    margin-bottom: 8px;
+  }
+}
+@media (max-width: 360px) {
+  .mast nav {
+    gap: 10px;
+  }
+  .mast .btn {
+    padding-inline: 9px;
+  }
+  .hero h1 {
+    font-size: 50px;
+  }
+}
+.access {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  min-height: 100dvh;
+}
+.access section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 34px 8%;
+}
+.accessForm {
+  margin: auto;
+  width: min(100%, 395px);
+  padding: 42px 0;
+}
+.accessForm h1 {
+  font-size: clamp(36px, 4vw, 48px);
+  margin-bottom: 6px;
+}
+.accessForm .btn {
+  min-height: 48px;
+  font-size: 15px;
+}
+.accessForm p:last-child {
+  text-align: center;
+  font-size: 14px;
+}
+.access aside {
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  padding: 10%;
+}
+.password {
+  position: relative;
+  margin: 6px 0;
+}
+.password .icon {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+}
+.password #password {
+  padding-right: 50px;
+}
+.or {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.or:before,
+.or:after {
+  content: "";
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}
+.message {
+  width: min(90%, 540px);
+  margin: 15vh auto;
+  justify-items: start;
+}
+.loading {
+  height: 3px;
+  background: var(--blue);
+  width: 96px;
+  animation: pulse 0.8s alternate infinite;
+}
+@keyframes pulse {
+  to {
+    opacity: 0.35;
+  }
+}
+@media (max-width: 800px) {
+  .access {
+    display: block;
+  }
+  .access aside {
+    display: none;
+  }
+  .access section {
+    min-height: 95dvh;
+    padding: 28px 6%;
+  }
+}

@@ -87,11 +87,11 @@ export async function deleteWorkspace(input: z.infer<typeof deleteWorkspaceSchem
     await prisma.workspaces.delete({
       where: { id: workspaceId },
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     // P2025 = Prisma's "record not found" — can happen if the
     // workspace was already deleted (e.g. a double-click, or another
     // tab). Give a clean message instead of a raw Prisma error.
-    if (err.code === "P2025") {
+    if (err && typeof err === "object" && "code" in err && err.code === "P2025") {
       throw new Error("This workspace no longer exists");
     }
     throw err;
